@@ -1,104 +1,55 @@
-# analytics-engineering-warehouse
+# Enterprise Analytics Engineering Warehouse
 
-**Project 2 of the [Data Engineering Portfolio Course](https://github.com/collins-muchiri/data-engineering-portfolio-course)**
+PostgreSQL + dbt project demonstrating how synthetic programme service-delivery records become trusted, tested and reconciled reporting.
 
-Production Cloud Platforms · Analytics Engineering · AI-Powered Evidence Systems
+**Implementation:** v0.1.0 baseline on `implementation/v0.1.0`. CI is configured to validate the seed data and build the dbt project against PostgreSQL 16. Check the Actions run before treating the build as verified.
 
----
+## What this demonstrates
+- PostgreSQL local warehouse using Docker Compose.
+- Synthetic raw source data and referential validation.
+- Typed dbt staging models and dimensional marts.
+- Explicit fact grain and governed KPI definitions.
+- dbt uniqueness, not-null, accepted-value, relationship and custom business-rule tests.
+- Monthly programme-performance mart suitable for BI.
 
-## Status
+## Quickstart
+Requirements: Python 3.11+, Docker Compose v2, and dbt-postgres.
 
-**Week 1 — scaffolding.** This repository is the build home for the analytics engineering project. Architecture, source code, tests, demo and measured results land here as the course progresses. Build weeks 6–10, release at Week 10 (Gate B). See the [course plan](https://github.com/collins-muchiri/data-engineering-portfolio-course/blob/main/COURSE_PLAN.md) for the full specification.
-
-## Overview
-
-Build a PostgreSQL data warehouse that demonstrates how raw operational data becomes trusted reporting through dimensional modelling, dbt transformations, data-quality controls, historical handling and governed business metrics.
-
-**Business problem.** The same programme-performance domain as the rest of the portfolio: raw service-delivery and indicator data must become governed, testable, reconciled business metrics that decision-makers can trust.
-
-## Architecture
-
-```
-Sources (synthetic programme, activity, service-delivery and finance records)
-   |  Python ingestion with audit metadata
-   v
-PostgreSQL raw layer (source-faithful, audited loads)
-   v
-dbt staging (typed, renamed, 1:1 with sources)
-   v
-dbt intermediate (business logic, reusable joins)
-   v
-dbt marts (star schema: facts + dimensions)
-   v
-Power BI Desktop / SQL-connected BI client
-   — at least five measures reconciled to SQL control queries
-
-CI: GitHub Actions — pytest + dbt build/test on every push
-Docs: dbt documentation and lineage graph published with the release
+```bash
+cp .env.example .env
+docker compose up -d --wait
+python -m pip install -e ".[dev]" "dbt-postgres>=1.8,<2"
+cp profiles.yml.example profiles.yml
+python scripts/validate_seed_data.py
+dbt --profiles-dir . debug
+dbt --profiles-dir . seed --full-refresh
+dbt --profiles-dir . build
+dbt --profiles-dir . docs generate
 ```
 
-## Technology stack
+The local database listens at `localhost:5432`. Default credentials are for local development only; do not expose this service or reuse the password in production.
 
-| Layer | Choice |
-|---|---|
-| Warehouse | PostgreSQL (Docker Compose, fully local) |
-| Ingestion | Python |
-| Transformation | dbt Core (dbt-postgres) |
-| Testing | pytest, dbt tests (generic + singular) |
-| CI | GitHub Actions |
-| BI | Power BI Desktop or another SQL-connected BI client |
+## Example reporting query
+```sql
+select programme_name, region, year, month, delivery_events,
+       completed_events, delivered_quantity, total_delivery_value, completion_rate
+from marts.mart_programme_performance
+order by year, month, programme_name, region;
+```
 
-## Warehouse layers and dimensional model
+## Repository map
+- `seeds/`: synthetic source records.
+- `models/staging/`: source-aligned typed views.
+- `models/marts/`: dimensions, fact table and reporting mart.
+- `tests/`: dbt singular tests and Python seed validation.
+- `docs/`: architecture, metric definitions and results log.
 
-**Layers:** raw → staging → intermediate → marts.
+## Verification
+```bash
+python scripts/validate_seed_data.py
+pytest
+dbt --profiles-dir . build
+```
 
-**Facts** (each with an explicitly stated grain):
-- service-delivery events
-- indicator observations
-
-**Dimensions:** date, geography, programme, indicator, partner.
-
-Surrogate keys with documented natural keys; incremental models and snapshots where their semantics are appropriate; historical-change behaviour demonstrated.
-
-## Data-quality framework
-
-- dbt tests: uniqueness, not-null, relationships, accepted values, ranges, freshness, timeliness.
-- Custom business-rule tests.
-- Source-to-warehouse reconciliation: row counts and control values.
-- **Deliberate failure demonstration:** controlled bad records introduced and proven to be caught by each test — the raw-to-trusted story must show the guardrails working.
-
-## Build milestones
-
-- **M1 — Requirements:** business questions and dashboard requirements; precise KPI definitions with acceptance examples.
-- **M2 — Model design:** grain statements; star schema and ERD; every model column mapped to a source field and transformation.
-- **M3 — Raw layer:** source data loaded into raw PostgreSQL tables with audit metadata.
-- **M4 — dbt build:** staging and intermediate models; facts, dimensions and reporting marts.
-- **M5 — Quality and history:** dbt tests; snapshots or incremental models where needed; failure demonstrations.
-- **M6 — Reporting and release:** business reports; at least five measures reconciled to SQL; dbt documentation, lineage walkthrough and handover runbook.
-
-## Acceptance criteria
-
-- [ ] Repeatable local environment (Docker Compose up produces a working warehouse).
-- [ ] Documented grain and metric definitions.
-- [ ] Detectable data-quality failures (controlled bad records caught by tests).
-- [ ] Correct historical behaviour (snapshot/incremental demonstration).
-- [ ] Dashboard metrics reconciled to SQL control queries (at least five measures).
-- [ ] Readable dbt lineage and published documentation.
-
-## Deliverables for publication
-
-- [ ] **Architecture** — `docs/ARCHITECTURE.md` with ERD, layer diagram and rationale.
-- [ ] **Source code** — dbt project, ingestion scripts, SQL control queries; tagged releases from v0.1.0.
-- [ ] **Reproduction instructions** — `docker compose up` to a working warehouse from a clean machine.
-- [ ] **Automated tests** — pytest suites and dbt tests in GitHub Actions CI.
-- [ ] **Short demonstration** — screenshots of the lineage graph, failing-test demo and reconciled dashboard.
-- [ ] **Honest performance results** — `docs/RESULTS.md`: measured build/test outcomes, reconciliation evidence, known limitations.
-
-## Metric governance
-
-Every KPI has exactly one owner definition in code (dbt model + metric dictionary). Dashboard measures are never redefined in the BI layer; they are reconciled to SQL control queries.
-
-## Related
-
-- Course hub: [data-engineering-portfolio-course](https://github.com/collins-muchiri/data-engineering-portfolio-course)
-- Sister projects: [cloud-data-platform](https://github.com/collins-muchiri/cloud-data-platform), [ai-evidence-platform](https://github.com/collins-muchiri/ai-evidence-platform)
+## Evidence policy
+No performance numbers are claimed until measured. See [docs/RESULTS.md](docs/RESULTS.md). All committed records are synthetic and are not official programme statistics.
