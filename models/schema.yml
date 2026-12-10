@@ -1,0 +1,57 @@
+version: 2
+models:
+  - name: stg_service_delivery
+    columns:
+      - name: delivery_id
+        tests: [not_null, unique]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['completed', 'delayed', 'planned']
+      - name: quantity
+        tests: [not_null]
+      - name: delivery_value
+        tests: [not_null]
+  - name: dim_programme
+    columns:
+      - name: programme_key
+        tests: [not_null, unique]
+      - name: programme_code
+        tests: [not_null, unique]
+  - name: dim_geography
+    columns:
+      - name: geography_key
+        tests: [not_null, unique]
+  - name: dim_partner
+    columns:
+      - name: partner_key
+        tests: [not_null, unique]
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests: [not_null, unique]
+  - name: fct_service_delivery
+    columns:
+      - name: service_delivery_key
+        tests: [not_null, unique]
+      - name: programme_key
+        tests:
+          - relationships:
+              to: ref('dim_programme')
+              field: programme_key
+      - name: geography_key
+        tests:
+          - relationships:
+              to: ref('dim_geography')
+              field: geography_key
+      - name: date_key
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+  - name: mart_programme_performance
+    columns:
+      - name: programme_code
+        tests: [not_null]
+      - name: completion_rate
+        tests: [not_null]
