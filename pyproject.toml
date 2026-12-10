@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "analytics-engineering-warehouse"
+version = "0.1.0"
+description = "Reproducible PostgreSQL and dbt analytics engineering portfolio project"
+requires-python = ">=3.11"
+dependencies = ["psycopg[binary]>=3.1,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9", "ruff>=0.6,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
