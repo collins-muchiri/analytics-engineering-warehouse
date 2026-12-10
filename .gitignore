@@ -1,0 +1,10 @@
+.env
+profiles.yml
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+target/
+dbt_packages/
+logs/
+*.pyc
