@@ -17,13 +17,13 @@ validate:
 	python scripts/validate_seed_data.py
 
 seed:
-	dbt --profiles-dir . seed --full-refresh
+	dbt seed --full-refresh
 
 build:
-	dbt --profiles-dir . build
+	dbt build
 
 test:
 	pytest
 
 docs:
-	dbt --profiles-dir . docs generate
+	dbt docs generate
