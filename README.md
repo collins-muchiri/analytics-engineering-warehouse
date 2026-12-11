@@ -21,10 +21,10 @@ docker compose up -d --wait
 python -m pip install -e ".[dev]" "dbt-postgres>=1.8,<2"
 cp profiles.yml.example profiles.yml
 python scripts/validate_seed_data.py
-dbt --profiles-dir . debug
-dbt --profiles-dir . seed --full-refresh
-dbt --profiles-dir . build
-dbt --profiles-dir . docs generate
+dbt debug
+dbt seed --full-refresh
+dbt build
+dbt docs generate
 ```
 
 The local database listens at `localhost:5432`. Default credentials are for local development only; do not expose this service or reuse the password in production.
@@ -48,7 +48,7 @@ order by year, month, programme_name, region;
 ```bash
 python scripts/validate_seed_data.py
 pytest
-dbt --profiles-dir . build
+dbt build
 ```
 
 ## Evidence policy
