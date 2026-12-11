@@ -39,7 +39,7 @@ jobs:
       - run: python scripts/validate_seed_data.py
       - run: pytest
       - run: cp profiles.yml.example profiles.yml
-      - run: dbt --profiles-dir . debug
-      - run: dbt --profiles-dir . seed --full-refresh
-      - run: dbt --profiles-dir . build
-      - run: dbt --profiles-dir . docs generate
+      - run: dbt debug
+      - run: dbt seed --full-refresh
+      - run: dbt build
+      - run: dbt docs generate
