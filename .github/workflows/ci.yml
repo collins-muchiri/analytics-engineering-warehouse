@@ -1,0 +1,45 @@
+name: warehouse-ci
+on:
+  push:
+    branches: [main, "implementation/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: portfolio
+          POSTGRES_USER: portfolio
+          POSTGRES_PASSWORD: local_only_change_me
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U portfolio -d portfolio"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: local_only_change_me
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      DBT_PROFILES_DIR: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -e ".[dev]" "dbt-postgres>=1.8,<2"
+      - run: python scripts/validate_seed_data.py
+      - run: pytest
+      - run: cp profiles.yml.example profiles.yml
+      - run: dbt debug
+      - run: dbt seed --full-refresh
+      - run: dbt build
+      - run: dbt docs generate

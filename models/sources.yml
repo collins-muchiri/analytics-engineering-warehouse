@@ -1,0 +1,10 @@
+version: 2
+sources:
+  - name: portfolio_raw
+    description: Synthetic programme service records used for this portfolio.
+    schema: "{{ target.schema }}"
+    tables:
+      - name: service_delivery
+      - name: programmes
+      - name: geographies
+      - name: partners
